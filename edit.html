@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Manage Dictionary — ISLD App</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/liquid-glass.css"><link rel="stylesheet" href="css/responsive.css"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script><script src="js/firebase-config.js"></script><script defer src="js/storage.js"></script><script defer src="js/editor.js"></script></head>
+<body><header class="topbar glass"><a class="brand" href="index.html"><span class="brand-mark">IS</span><span>ISLD App</span></a><a class="text-btn" href="index.html">← App</a></header>
+<main class="editor-page"><div class="editor-intro"><p class="eyebrow">CONTENT MANAGEMENT</p><h1>Dictionary editor</h1><p>Add and update dictionary records. Firebase Realtime Database sync is available after configuration.</p></div>
+<section id="authPanel" class="editor-card glass"><h2>Editor sign in</h2><p class="muted">Sign in with an authorized Firebase Authentication email and password account.</p><form id="loginForm" class="form-grid"><label>Email<input id="loginEmail" type="email" required autocomplete="username"></label><label>Password<input id="loginPassword" type="password" required autocomplete="current-password"></label><button class="primary-button" type="submit">Sign in</button></form><p id="authMessage" class="status-message"></p></section>
+<section id="editorPanel" class="editor-card glass hidden"><div class="section-heading"><div><p class="eyebrow">DICTIONARY DATA</p><h2 id="formHeading">Add an entry</h2></div><button id="signOut" class="glass-button">Sign out</button></div>
+<form id="entryForm" class="form-grid">
+<input id="entryId" type="hidden"><label>Video title / word<input id="entryTitle" required maxlength="120" placeholder="e.g. Hello"></label>
+<label>Type<select id="entryType"><option value="word">Word</option><option value="sentence">Sentence / phrase</option></select></label>
+<label>Language<input id="entryLanguage" value="English"></label>
+<label class="full">Video URL<input id="entryVideo" type="url" required placeholder="https://…/video.mp4"></label>
+
+
+<div class="form-actions"><button class="primary-button" type="submit">Save to Firebase</button><button id="resetForm" class="glass-button" type="button">Clear form</button></div>
+</form><p id="saveMessage" class="status-message"></p>
+<div class="data-tools"><button id="exportJson" class="glass-button">Export JSON</button><label class="file-button">Import JSON<input id="importJson" type="file" accept="application/json,.json"></label></div>
+<div class="section-heading saved-heading"><h2 class="list-title">Saved entries</h2><span id="entryCount" class="muted" aria-live="polite"></span></div>
+<label class="saved-search-label" for="savedSearch">Search saved entries</label>
+<input id="savedSearch" class="saved-search" type="search" placeholder="Search by word, title, type, language or video URL…" autocomplete="off">
+<div id="entryList" class="entry-list" aria-live="polite"></div></section></main><div id="toast" class="toast" role="status"></div></body></html>
