@@ -1,0 +1,38 @@
+[
+  {
+    "id": "demo-hello",
+    "title": "Hello",
+    "type": "word",
+    "category": "Greetings",
+    "description": "Demonstration record only. Replace with a verified ISL teaching video.",
+    "thumbnail": "assets/thumbnails/hello.svg",
+    "videoUrl": "",
+    "language": "English",
+    "createdAt": "2026-12-13",
+    "demo": true
+  },
+  {
+    "id": "demo-thank-you",
+    "title": "Thank you",
+    "type": "phrase",
+    "category": "Greetings",
+    "description": "Sample dictionary entry; no verified video is supplied.",
+    "thumbnail": "assets/thumbnails/thank-you.svg",
+    "videoUrl": "",
+    "language": "English",
+    "createdAt": "2026-12-13",
+    "demo": true
+  },
+  {
+    "id": "demo-how-are-you",
+    "title": "How are you?",
+    "type": "sentence",
+    "category": "Common Sentences",
+    "description": "Sample sentence record. Add your own verified demonstration video.",
+    "thumbnail": "assets/thumbnails/sentence.svg",
+    "videoUrl": "",
+    "language": "English",
+    "createdAt": "2026-12-13",
+    "demo": true
+  }
+]
