@@ -1,0 +1,5 @@
+(function(){
+ const KEYS={dictionary:"isld_dictionary",selected:"isld_selected_video",favorites:"isld_favorites",history:"isld_search_history",categories:"isld_categories",settings:"isld_settings"};
+ const parse=(v,d)=>{try{return v?JSON.parse(v):d}catch(_){return d}},read=(k,d)=>{try{return parse(localStorage.getItem(k),d)}catch(_){return d}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){console.warn("Local storage unavailable",e);return false}};
+ window.ISLDStorage={KEYS,get(k,d){return read(k,d)},set(k,v){return write(k,v)},getEntries(){const v=read(KEYS.dictionary,[]);return Array.isArray(v)?v:[]},setEntries(v){return write(KEYS.dictionary,Array.isArray(v)?v:[])},getFavorites(){const v=read(KEYS.favorites,[]);return Array.isArray(v)?v:[]},setFavorites(v){write(KEYS.favorites,Array.isArray(v)?v:[])},getHistory(){const v=read(KEYS.history,[]);return Array.isArray(v)?v:[]},addHistory(q){q=String(q||"").trim();if(q)write(KEYS.history,[q,...this.getHistory().filter(x=>String(x).toLowerCase()!==q.toLowerCase())].slice(0,8))},select(e){write(KEYS.selected,e)},selected(){return read(KEYS.selected,null)}};
+})();
