@@ -1,0 +1,22 @@
+
+name: ISLD
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Use API Secret
+        env:
+          MY_API_KEY: ${{ secrets.MY_API_KEY }}
+        run: |
+          node -e "console.log('Secret available:', !!process.env.MY_API_KEY)"
+          
