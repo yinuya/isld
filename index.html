@@ -1,40 +1,124 @@
 <!doctype html>
 <html lang="en">
+
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#e9edf4"><meta name="description" content="Indian Sign Language video dictionary">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#e9edf4">
+  <meta name="description" content="Indian Sign Language video dictionary">
   <title>ISLD App — Indian Sign Language Dictionary</title>
-  <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/liquid-glass.css"><link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/liquid-glass.css">
+  <link rel="stylesheet" href="css/responsive.css">
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-  <script src="js/firebase-config.js"></script>
-  <script defer src="js/storage.js"></script><script defer src="js/database.js"></script>
-  <script defer src="js/category.js"></script><script defer src="js/search.js"></script>
-  <script defer src="js/theme.js"></script><script defer src="js/navigation.js"></script><script defer src="js/app.js"></script>
+  <script>
+    window.ISLD_FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "isl-app30.firebaseapp.com",
+      databaseURL: "https://isl-app30-default-rtdb.firebaseio.com",
+      projectId: "isl-app30",
+      storageBucket: "isl-app30.firebasestorage.app",
+      messagingSenderId: "972054159639",
+      appId: "1:972054159639:web:dc269907abf392b8329752",
+      measurementId: "G-VW7GY71KVT"
+    };
+    
+    // Load Firebase API key dynamically
+    (async function() {
+      try {
+        const response = await fetch("./firebase-key.js");
+        
+        if (!response.ok) {
+          throw new Error("Firebase key file unavailable");
+        }
+        
+        const source = await response.text();
+        
+        // Read generated JavaScript configuration
+        const match = source.match(
+          /window\.FIREBASE_API_KEY\s*=\s*(["'])(.*?)\1\s*;?/
+        );
+        
+        if (!match) {
+          throw new Error("Invalid Firebase key configuration");
+        }
+        
+        window.ISLD_FIREBASE_CONFIG.apiKey = match[2];
+        
+        if (!window.firebase) {
+          throw new Error("Firebase SDK not loaded");
+        }
+        
+        if (!firebase.apps.length) {
+          firebase.initializeApp(window.ISLD_FIREBASE_CONFIG);
+        }
+        
+        window.ISLD_DB = firebase.database();
+        window.ISLD_AUTH = firebase.auth();
+        
+        window.ISLD_FIREBASE_ENABLED = true;
+        
+        
+        
+        window.dispatchEvent(
+          new Event("isld-firebase-ready")
+        );
+        
+      } catch (error) {
+        window.ISLD_FIREBASE_ENABLED = false;
+        console.warn("Firebase initialization unavailable:", error);
+      }
+    })();
+  </script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/database.js"></script>
+  <script defer src="js/category.js"></script>
+  <script defer src="js/search.js"></script>
+  <script defer src="js/theme.js"></script>
+  <script defer src="js/navigation.js"></script>
+  <script defer src="js/app.js"></script>
 </head>
+
 <body>
-<header class="topbar glass">
-  <a class="brand" href="index.html"><span class="brand-mark">IS</span><span>ISLD App</span></a>
-  <div class="top-actions"><button class="icon-btn" id="searchToggle" aria-label="Search">⌕</button><button class="icon-btn" id="menuToggle" aria-label="Open menu">☰</button></div>
-</header>
-<aside id="menuPanel" class="menu-panel glass" aria-hidden="true">
-  <div class="panel-head"><strong>Explore ISLD</strong><button class="icon-btn" id="menuClose" aria-label="Close menu">×</button></div>
-  <button data-view="all">Home / All Dictionary</button><button data-view="words">Words</button><button data-view="sentences">Sentences</button>
-  <button data-view="recent">Recently Added</button><button data-view="favorites">Favorites</button>
-  <a href="edit.html">Manage Dictionary ↗</a><button data-view="about">About ISLD App</button>
-  <div class="theme-row"><span>Appearance</span><select id="themeSelect" aria-label="Theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
-</aside>
-<div id="scrim" class="scrim"></div>
-<section id="searchPanel" class="search-panel glass" aria-hidden="true">
-  <div class="search-line"><input id="searchInput" type="search" aria-label="Search dictionary" placeholder="Search words, phrases or sentences…" autocomplete="off"></div>
-  <div class="search-meta"><span>Recent searches</span><button id="clearHistory" class="text-btn">Clear history</button></div><div id="historyList" class="history-list"></div>
-</section>
-<main class="page">
-  <section class="dictionary-section">
-    <div class="section-heading"><div><p class="eyebrow" id="viewEyebrow">all words & sentences</p><h2 id="viewTitle">Explore the dictionary</h2></div><span id="resultCount" class="count-pill"></span></div>
-    <div id="dictionaryGrid" class="dictionary-grid"></div>
-    <div id="emptyState" class="empty-state hidden"><div class="empty-icon">⌕</div><h3>No entries found</h3><p>Try a different word or add dictionary entries from Manage Dictionary.</p></div>
+  <header class="topbar glass">
+    <a class="brand" href="index.html"><span class="brand-mark">IS</span><span>ISLD App</span></a>
+    <div class="top-actions"><button class="icon-btn" id="searchToggle" aria-label="Search">⌕</button><button class="icon-btn" id="menuToggle" aria-label="Open menu">☰</button></div>
+  </header>
+  <aside id="menuPanel" class="menu-panel glass" aria-hidden="true">
+    <div class="panel-head"><strong>Explore ISLD</strong><button class="icon-btn" id="menuClose" aria-label="Close menu">×</button></div>
+    <button data-view="all">Home / All Dictionary</button><button data-view="words">Words</button><button data-view="sentences">Sentences</button>
+    <button data-view="recent">Recently Added</button><button data-view="favorites">Favorites</button>
+    <a href="edit.html">Manage Dictionary ↗</a><button data-view="about">About ISLD App</button>
+    <div class="theme-row"><span>Appearance</span><select id="themeSelect" aria-label="Theme">
+        <option value="system">System</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select></div>
+  </aside>
+  <div id="scrim" class="scrim"></div>
+  <section id="searchPanel" class="search-panel glass" aria-hidden="true">
+    <div class="search-line"><input id="searchInput" type="search" aria-label="Search dictionary" placeholder="Search words, phrases or sentences…" autocomplete="off"></div>
+    <div class="search-meta"><span>Recent searches</span><button id="clearHistory" class="text-btn">Clear history</button></div>
+    <div id="historyList" class="history-list"></div>
   </section>
-</main>
-<div id="toast" class="toast" role="status"></div>
-</body></html>
+  <main class="page">
+    <section class="dictionary-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow" id="viewEyebrow">all words & sentences</p>
+          <h2 id="viewTitle">Explore the dictionary</h2>
+        </div><span id="resultCount" class="count-pill"></span>
+      </div>
+      <div id="dictionaryGrid" class="dictionary-grid"></div>
+      <div id="emptyState" class="empty-state hidden">
+        <div class="empty-icon">⌕</div>
+        <h3>No entries found</h3>
+        <p>Try a different word or add dictionary entries from Manage Dictionary.</p>
+      </div>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+</body>
+
+  </html>
