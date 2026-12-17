@@ -2,7 +2,7 @@
    A Firebase API key identifies the project; protect database writes with rules
    and Firebase Authentication. Do not put service-account credentials here. */
 window.ISLD_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyBa3niWQrOFp2K2TKQkwUQT16TCY0h3H8w",
+  apiKey: "",
   authDomain: "isl-app30.firebaseapp.com",
   databaseURL: "https://isl-app30-default-rtdb.firebaseio.com",
   projectId: "isl-app30",
