@@ -1,4 +1,64 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Manage Dictionary — ISLD App</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/liquid-glass.css"><link rel="stylesheet" href="css/responsive.css"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script><script src="js/firebase-config.js"></script><script defer src="js/storage.js"></script><script defer src="js/editor.js"></script></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Manage Dictionary — ISLD App</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/liquid-glass.css"><link rel="stylesheet" href="css/responsive.css"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script>
+    window.ISLD_FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "isl-app30.firebaseapp.com",
+      databaseURL: "https://isl-app30-default-rtdb.firebaseio.com",
+      projectId: "isl-app30",
+      storageBucket: "isl-app30.firebasestorage.app",
+      messagingSenderId: "972054159639",
+      appId: "1:972054159639:web:dc269907abf392b8329752",
+      measurementId: "G-VW7GY71KVT"
+    };
+    
+    // Load Firebase API key dynamically
+    (async function() {
+      try {
+        const response = await fetch("./firebase-key.js");
+        
+        if (!response.ok) {
+          throw new Error("Firebase key file unavailable");
+        }
+        
+        const source = await response.text();
+        
+        // Read generated JavaScript configuration
+        const match = source.match(
+          /window\.FIREBASE_API_KEY\s*=\s*(["'])(.*?)\1\s*;?/
+        );
+        
+        if (!match) {
+          throw new Error("Invalid Firebase key configuration");
+        }
+        
+        window.ISLD_FIREBASE_CONFIG.apiKey = match[2];
+        
+        if (!window.firebase) {
+          throw new Error("Firebase SDK not loaded");
+        }
+        
+        if (!firebase.apps.length) {
+          firebase.initializeApp(window.ISLD_FIREBASE_CONFIG);
+        }
+        
+        window.ISLD_DB = firebase.database();
+        window.ISLD_AUTH = firebase.auth();
+        
+        window.ISLD_FIREBASE_ENABLED = true;
+        
+        
+        
+        window.dispatchEvent(
+          new Event("isld-firebase-ready")
+        );
+        
+      } catch (error) {
+        window.ISLD_FIREBASE_ENABLED = false;
+        console.warn("Firebase initialization unavailable:", error);
+      }
+    })();
+  </script>
+  <script defer src="js/storage.js"></script><script defer src="js/editor.js"></script></head>
 <body><header class="topbar glass"><a class="brand" href="index.html"><span class="brand-mark">IS</span><span>ISLD App</span></a><a class="text-btn" href="index.html">← App</a></header>
 <main class="editor-page"><div class="editor-intro"><p class="eyebrow">CONTENT MANAGEMENT</p><h1>Dictionary editor</h1><p>Add and update dictionary records. Firebase Realtime Database sync is available after configuration.</p></div>
 <section id="authPanel" class="editor-card glass"><h2>Editor sign in</h2><p class="muted">Sign in with an authorized Firebase Authentication email and password account.</p><form id="loginForm" class="form-grid"><label>Email<input id="loginEmail" type="email" required autocomplete="username"></label><label>Password<input id="loginPassword" type="password" required autocomplete="current-password"></label><button class="primary-button" type="submit">Sign in</button></form><p id="authMessage" class="status-message"></p></section>
