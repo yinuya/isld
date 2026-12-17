@@ -1,5 +1,5 @@
 
-name: Prepare Firebase key
+name: Deploy ISLD App
 
 on:
   push:
@@ -9,6 +9,12 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -18,9 +24,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Prepare Firebase key
-        env:
-          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+      - name: Prepare website
         run: |
           mkdir -p _site
 
@@ -29,18 +33,20 @@ jobs:
             --exclude='.github' \
             --exclude='_site'
 
-          node -e '
-            require("fs").writeFileSync(
-              "_site/firebase-key.js",
-              "window.FIREBASE_API_KEY = " +
-              JSON.stringify(process.env.FIREBASE_API_KEY) + ";"
-            );
-          '
-
-      - name: Upload Pages artifact
+      - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
 
-      - name: Deploy to GitHub Pages
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4
