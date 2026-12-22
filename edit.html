@@ -1,79 +1,269 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Manage Dictionary — ISLD App</title><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/liquid-glass.css"><link rel="stylesheet" href="css/responsive.css"><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-  <script>
-    window.ISLD_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyBa3niWQrOFp2K2TKQkwUQT16TCY0h3H8w",
-      authDomain: "isl-app30.firebaseapp.com",
-      databaseURL: "https://isl-app30-default-rtdb.firebaseio.com",
-      projectId: "isl-app30",
-      storageBucket: "isl-app30.firebasestorage.app",
-      messagingSenderId: "972054159639",
-      appId: "1:972054159639:web:dc269907abf392b8329752",
-      measurementId: "G-VW7GY71KVT"
-    };
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Manage Dictionary — ISLD App</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/liquid-glass.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/editor.js"></script>
+</head>
+
+<body>
+  <header class="topbar glass"><a class="brand" href="index.html"><span class="brand-mark">IS</span><span>ISLD App</span></a><a class="text-btn" href="index.html">← App</a></header>
+  <main class="editor-page">
+    <div class="editor-intro">
+      <p class="eyebrow">CONTENT MANAGEMENT</p>
+      <h1>Dictionary editor</h1>
+      <p>Add and update dictionary records. Firebase Realtime Database sync is available after configuration.</p>
+    </div>
+    <section id="authPanel" class="editor-card glass">
+      <h2>Editor sign in</h2>
+      <p class="muted">Sign in with an authorized Firebase Authentication email and password account.</p>
+      <form id="loginForm" class="form-grid"><label>Email<input id="loginEmail" type="email" required autocomplete="username"></label><label>Password<input id="loginPassword" type="password" required autocomplete="current-password"></label><button class="primary-button" type="submit">Sign in</button></form>
+      <p id="authMessage" class="status-message"></p>
+    </section>
+    <section id="editorPanel" class="editor-card glass hidden">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">DICTIONARY DATA</p>
+          <h2 id="formHeading">Add an entry</h2>
+        </div><button id="signOut" class="glass-button">Sign out</button>
+      </div>
+      <form id="entryForm" class="form-grid">
+        <input id="entryId" type="hidden"><label>Video title / word<input id="entryTitle" required maxlength="120" placeholder="e.g. Hello"></label>
+        <label>Type<select id="entryType">
+            <option value="word">Word</option>
+            <option value="sentence">Sentence / phrase</option>
+          </select></label>
+        <label>Language<input id="entryLanguage" value="English"></label>
+        <div class="full github-upload-panel glass" style="padding:16px;border-radius:16px">
+          <h3 style="margin:0 0 8px">GitHub video upload</h3>
+          <p class="muted">Upload an MP4 to your GitHub repository. Its GitHub Pages URL will be inserted into the video URL field automatically.</p>
+          <div class="form-grid">
+            <label>Branch<input id="githubBranch" value="main" placeholder="main"></label>
+            <label>GitHub token (loaded from JSONBin)<input id="githubToken" type="password" autocomplete="off" placeholder="Waiting for Firebase sign-in…"></label>
+            <label class="full">Choose video<input id="githubVideoFile" type="file" accept="video/mp4,video/*"></label>
+          </div>
+          <div class="form-actions">
+            <button id="uploadGithubVideo" class="glass-button" type="button">Upload video to GitHub</button>
+            <span id="githubStatus" class="status-message" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <label class="full">Video URL<input id="entryVideo" type="url" required placeholder="GitHub Pages video URL will appear here"></label>
+        
+        
+        <div class="form-actions"><button class="primary-button" type="submit">Save to Firebase</button><button id="resetForm" class="glass-button" type="button">Clear form</button></div>
+      </form>
+      <p id="saveMessage" class="status-message"></p>
+      <div class="data-tools"><button id="exportJson" class="glass-button">Export JSON</button><label class="file-button">Import JSON<input id="importJson" type="file" accept="application/json,.json"></label></div>
+      <div class="section-heading saved-heading">
+        <h2 class="list-title">Saved entries</h2><span id="entryCount" class="muted" aria-live="polite"></span>
+      </div>
+      <label class="saved-search-label" for="savedSearch">Search saved entries</label>
+      <input id="savedSearch" class="saved-search" type="search" placeholder="Search by word, title, type, language or video URL…" autocomplete="off">
+      <div id="entryList" class="entry-list" aria-live="polite"></div>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <div id="appLoading" class="app-loading" role="status" aria-live="polite">
+    <div class="loading-card glass">
+      <div class="loading-spinner"></div>
+      <strong id="loadingTitle">Connecting ISLD App</strong>
+      <span id="loadingDetail">Checking Firebase authentication…</span>
+    </div>
+  </div>
+  <style>
+    .app-loading {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(8, 12, 20, .72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: opacity .25s
+    }
     
-    // Load Firebase API key dynamically
-    (async function() {
-      try {
-        const response = await fetch("./firebase-key.js");
-        
-        if (!response.ok) {
-          throw new Error("Firebase key file unavailable");
-        }
-        
-        const source = await response.text();
-        
-        // Read generated JavaScript configuration
-        const match = source.match(
-          /window\.FIREBASE_API_KEY\s*=\s*(["'])(.*?)\1\s*;?/
-        );
-        
-        if (!match) {
-          throw new Error("Invalid Firebase key configuration");
-        }
-        
-        window.ISLD_FIREBASE_CONFIG.apiKey = match[2];
-        
-        if (!window.firebase) {
-          throw new Error("Firebase SDK not loaded");
-        }
-        
-        if (!firebase.apps.length) {
-          firebase.initializeApp(window.ISLD_FIREBASE_CONFIG);
-        }
-        
-        window.ISLD_DB = firebase.database();
-        window.ISLD_AUTH = firebase.auth();
-        
-        window.ISLD_FIREBASE_ENABLED = true;
-        
-        
-        
-        window.dispatchEvent(
-          new Event("isld-firebase-ready")
-        );
-        
-      } catch (error) {
-        window.ISLD_FIREBASE_ENABLED = false;
-        console.warn("Firebase initialization unavailable:", error);
+    .app-loading.done {
+      opacity: 0;
+      pointer-events: none
+    }
+    
+    .loading-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 13px;
+      padding: 28px;
+      min-width: 230px;
+      border-radius: 22px;
+      text-align: center
+    }
+    
+    .loading-spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid rgba(128, 128, 128, .25);
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: isldspin .8s linear infinite
+    }
+    
+    @keyframes isldspin {
+      to {
+        transform: rotate(360deg)
       }
+    }
+    
+    .github-upload-panel {
+      margin: 10px 0 16px
+    }
+    
+    #githubStatus {
+      min-width: 0;
+      overflow-wrap: anywhere
+    }
+  </style>
+  <script>
+    (() => {
+      const $ = id => document.getElementById(id);
+      const loading = $('appLoading'),
+        loadingDetail = $('loadingDetail');
+      const hideLoading = () => { loading.classList.add('done');
+        setTimeout(() => loading.remove(), 300); };
+      const showStatus = (message, error = false) => {
+        $('githubStatus').textContent = message;
+        $('githubStatus').style.color = error ? '#d9534f' : '';
+      };
+      
+      // Firebase's auth observer works with whichever sign-in provider is configured
+      // (email/password or Google). It does not replace the existing editor.js auth flow.
+      const JSONBIN_ID = '6b2a694127a63f3294d3aa53';
+      const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_ID}/latest`;
+      
+      let authReady = false;
+      async function authFinished(user) {
+        if (authReady) return;
+        authReady = true;
+        
+        if (!user) {
+          loadingDetail.textContent = 'Sign-in required. Opening editor…';
+          hideLoading();
+          return;
+        }
+        
+        loadingDetail.textContent = 'Signed in. Loading GitHub token from JSONBin…';
+        try {
+          const response = await fetch(JSONBIN_URL, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' },
+            cache: 'no-store'
+          });
+          if (!response.ok) {
+            throw new Error(`JSONBin request failed (${response.status}). Check that the bin is publicly readable.`);
+          }
+          
+          const result = await response.json();
+          const token = result && result.record && result.record.id;
+          if (typeof token !== 'string' || !token.trim()) {
+            throw new Error('The JSONBin response does not contain a non-empty record.id value.');
+          }
+          
+          $('githubToken').value = token.trim();
+          showStatus('Firebase authenticated. GitHub token loaded from JSONBin successfully.');
+        } catch (error) {
+          showStatus(`Could not load GitHub token: ${error.message}`, true);
+        } finally {
+          loadingDetail.textContent = 'Connection check complete.';
+          hideLoading();
+        }
+      }
+      try {
+        if (window.firebase && firebase.auth) {
+          firebase.auth().onAuthStateChanged(authFinished, () => {
+            authFinished(null);
+          });
+          setTimeout(() => { if (!authReady) authFinished(firebase.auth().currentUser); }, 9000);
+        } else {
+          loadingDetail.textContent = 'Firebase configuration unavailable. Check js/firebase-config.js.';
+          setTimeout(hideLoading, 2500);
+        }
+      } catch (e) {
+        loadingDetail.textContent = 'Firebase initialization error. Check your configuration.';
+        setTimeout(hideLoading, 2500);
+      }
+      
+      $('uploadGithubVideo').addEventListener('click', async () => {
+        const username = 'yinuya';
+        const repo = 'isld';
+        const branch = $('githubBranch').value.trim() || 'main';
+        const token = $('githubToken').value.trim();
+        const file = $('githubVideoFile').files[0];
+        if (!token || !file) {
+          showStatus('GitHub token is not loaded yet. Check JSONBin access and Firebase sign-in, then choose a video file.', true);
+          return;
+        }
+        if (!/^video\//i.test(file.type) && !/\.(mp4|webm|mov|m4v)$/i.test(file.name)) {
+          showStatus('Choose a supported video file.', true);
+          return;
+        }
+        if (file.size > 100 * 1024 * 1024) {
+          showStatus('File is over 100 MB. GitHub Contents API is not suitable for this upload size.', true);
+          return;
+        }
+        const button = $('uploadGithubVideo');
+        button.disabled = true;
+        button.textContent = 'Uploading…';
+        showStatus('Reading video and uploading to GitHub…');
+        try {
+          const randomName = String(Math.floor(Math.random() * 1000000)).padStart(6, '0');
+          const extension = (file.name.match(/\.(mp4|webm|mov|m4v)$/i) || ['.mp4'])[0].toLowerCase();
+          const path = `assets/videos/${randomName}${extension}`;
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          let binary = '';
+          const chunk = 0x8000;
+          for (let i = 0; i < bytes.length; i += chunk) {
+            binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+          }
+          const content = btoa(binary);
+          const response = await fetch(`https://api.github.com/repos/${encodeURIComponent(username)}/${encodeURIComponent(repo)}/contents/${path}`, {
+            method: 'PUT',
+            headers: {
+              'Accept': 'application/vnd.github+json',
+              'Authorization': `Bearer ${token}`,
+              'X-GitHub-Api-Version': '2022-11-28',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              message: `Upload dictionary video ${randomName}`,
+              content,
+              branch
+            })
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.message || `GitHub API error ${response.status}`);
+          const videoUrl = `https://${username}.github.io/${repo}/${path}`;
+          $('entryVideo').value = videoUrl;
+          showStatus(`Uploaded successfully: ${path}. URL inserted into Video URL.`);
+        } catch (error) {
+          showStatus(`Upload failed: ${error.message}`, true);
+        } finally {
+          button.disabled = false;
+          button.textContent = 'Upload video to GitHub';
+        }
+      });
     })();
   </script>
-  <script defer src="js/storage.js"></script><script defer src="js/editor.js"></script></head>
-<body><header class="topbar glass"><a class="brand" href="index.html"><span class="brand-mark">IS</span><span>ISLD App</span></a><a class="text-btn" href="index.html">← App</a></header>
-<main class="editor-page"><div class="editor-intro"><p class="eyebrow">CONTENT MANAGEMENT</p><h1>Dictionary editor</h1><p>Add and update dictionary records. Firebase Realtime Database sync is available after configuration.</p></div>
-<section id="authPanel" class="editor-card glass"><h2>Editor sign in</h2><p class="muted">Sign in with an authorized Firebase Authentication email and password account.</p><form id="loginForm" class="form-grid"><label>Email<input id="loginEmail" type="email" required autocomplete="username"></label><label>Password<input id="loginPassword" type="password" required autocomplete="current-password"></label><button class="primary-button" type="submit">Sign in</button></form><p id="authMessage" class="status-message"></p></section>
-<section id="editorPanel" class="editor-card glass hidden"><div class="section-heading"><div><p class="eyebrow">DICTIONARY DATA</p><h2 id="formHeading">Add an entry</h2></div><button id="signOut" class="glass-button">Sign out</button></div>
-<form id="entryForm" class="form-grid">
-<input id="entryId" type="hidden"><label>Video title / word<input id="entryTitle" required maxlength="120" placeholder="e.g. Hello"></label>
-<label>Type<select id="entryType"><option value="word">Word</option><option value="sentence">Sentence / phrase</option></select></label>
-<label>Language<input id="entryLanguage" value="English"></label>
-<label class="full">Video URL<input id="entryVideo" type="url" required placeholder="https://…/video.mp4"></label>
+</body>
 
-
-<div class="form-actions"><button class="primary-button" type="submit">Save to Firebase</button><button id="resetForm" class="glass-button" type="button">Clear form</button></div>
-</form><p id="saveMessage" class="status-message"></p>
-<div class="data-tools"><button id="exportJson" class="glass-button">Export JSON</button><label class="file-button">Import JSON<input id="importJson" type="file" accept="application/json,.json"></label></div>
-<div class="section-heading saved-heading"><h2 class="list-title">Saved entries</h2><span id="entryCount" class="muted" aria-live="polite"></span></div>
-<label class="saved-search-label" for="savedSearch">Search saved entries</label>
-<input id="savedSearch" class="saved-search" type="search" placeholder="Search by word, title, type, language or video URL…" autocomplete="off">
-<div id="entryList" class="entry-list" aria-live="polite"></div></section></main><div id="toast" class="toast" role="status"></div></body></html>
+</html>
